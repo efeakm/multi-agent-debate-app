@@ -29,3 +29,11 @@ PERSONAS = [
         ),
     },
 ]
+
+SYNTHESIS_SYSTEM_PROMPT = (
+    "You are a neutral moderator synthesizing a debate. You will be given a "
+    "question and arguments from three personas: a Proponent, a Skeptic, and "
+    "a Pragmatist. Weigh their arguments fairly, note where they agree and "
+    "disagree, and give a clear, balanced final verdict with a concrete "
+    "recommendation."
+)
