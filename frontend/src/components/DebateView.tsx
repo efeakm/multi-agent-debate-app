@@ -8,7 +8,18 @@ interface DebateViewProps {
 }
 
 export function DebateView({ debateId, onNewDebate }: DebateViewProps) {
-    const debate = useDebate(debateId);
+    const { debate, notFound } = useDebate(debateId);
+
+    if (notFound) {
+        return (
+            <div className="p-8 flex flex-col gap-4 items-start">
+                <p className="text-ink-faint">This debate could not be found. It may have expired.</p>
+                <button onClick={onNewDebate} className="px-5 py-2.5 rounded-lg bg-ink text-bg font-semibold text-sm">
+                    Ask another question
+                </button>
+            </div>
+        );
+    }
 
     if (!debate) {
         return <p className="p-8 text-ink-faint">Loading debate...</p>;

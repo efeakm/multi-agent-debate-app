@@ -2,6 +2,7 @@ import json
 import uuid
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 
@@ -48,11 +49,15 @@ async def ws_debate(websocket: WebSocket, debate_id: str):
     pubsub = async_redis_client.pubsub()
     await pubsub.subscribe(debate_channel(debate_id))
 
-    state = get_debate_state(debate_id)
-    if state is not None:
+    try:
+        state = await run_in_threadpool(get_debate_state, debate_id)
+        if state is None:
+            await websocket.send_text(json.dumps({"event": "not_found"}))
+            await websocket.close()
+            return
+
         await websocket.send_text(json.dumps({"event": "snapshot", **state}))
 
-    try:
         async for message in pubsub.listen():
             if message["type"] == "message":
                 await websocket.send_text(message["data"])

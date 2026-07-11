@@ -17,6 +17,7 @@ export interface DebateState {
 
 export function useDebate(debateId: string) {
     const [debate, setDebate] = useState<DebateState | null>(null);
+    const [notFound, setNotFound] = useState(false);
 
     useEffect(() => {
         const ws = new WebSocket(`${WS_BASE_URL}/ws/debates/${debateId}`);
@@ -24,7 +25,9 @@ export function useDebate(debateId: string) {
         ws.onmessage = (event) => {
             const msg = JSON.parse(event.data);
 
-            if (msg.event === 'snapshot') {
+            if (msg.event === 'not_found') {
+                setNotFound(true);
+            } else if (msg.event === 'snapshot') {
                 setDebate({ ...msg, debateId: msg.debate_id });
             } else if (msg.event === 'running') {
                 setDebate(prev => prev && {
@@ -46,5 +49,5 @@ export function useDebate(debateId: string) {
         }
     }, [debateId]);
 
-    return debate;
+    return { debate, notFound };
 }
