@@ -17,12 +17,13 @@ def _set_persona_state(debate_id, persona_id, status, argument=None):
     )
 
 
-def init_debate_state(debate_id, question):
+def init_debate_state(debate_id, question, user_id):
     key = debate_state_key(debate_id)
     redis_client.hset(
         key,
         mapping={
             "question": question,
+            "user_id": user_id,
             **{
                 f"persona:{p['id']}": json.dumps({"status": "queued", "argument": None})
                 for p in PERSONAS
@@ -44,6 +45,7 @@ def get_debate_state(debate_id):
     return {
         "debate_id": debate_id,
         "question": raw.get("question"),
+        "user_id": raw.get("user_id"),
         "personas": personas,
         "verdict": raw.get("verdict"),
     }
@@ -80,8 +82,8 @@ def synthesize_verdict(argument_results, debate_id, question):
     return verdict
 
 
-def run_debate(debate_id, question):
-    init_debate_state(debate_id, question)
+def run_debate(debate_id, question, user_id):
+    init_debate_state(debate_id, question, user_id)
     return chord(
         argue.s(debate_id, persona["id"], question) for persona in PERSONAS
     )(synthesize_verdict.s(debate_id, question))
