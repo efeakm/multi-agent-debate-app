@@ -1,3 +1,4 @@
+import json
 import uuid
 
 from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
@@ -46,6 +47,11 @@ async def ws_debate(websocket: WebSocket, debate_id: str):
     await websocket.accept()
     pubsub = async_redis_client.pubsub()
     await pubsub.subscribe(debate_channel(debate_id))
+
+    state = get_debate_state(debate_id)
+    if state is not None:
+        await websocket.send_text(json.dumps({"event": "snapshot", **state}))
+
     try:
         async for message in pubsub.listen():
             if message["type"] == "message":
