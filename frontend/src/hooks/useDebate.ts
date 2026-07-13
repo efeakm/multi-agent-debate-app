@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { WS_BASE_URL } from '../config';
+import { useAuth } from '../context/AuthContext';
 
 export interface PersonaState {
     id: string;
@@ -18,9 +19,10 @@ export interface DebateState {
 export function useDebate(debateId: string) {
     const [debate, setDebate] = useState<DebateState | null>(null);
     const [notFound, setNotFound] = useState(false);
+    const { token } = useAuth();
 
     useEffect(() => {
-        const ws = new WebSocket(`${WS_BASE_URL}/ws/debates/${debateId}`);
+        const ws = new WebSocket(`${WS_BASE_URL}/ws/debates/${debateId}?token=${token}`);
 
         ws.onmessage = (event) => {
             const msg = JSON.parse(event.data);
@@ -47,7 +49,7 @@ export function useDebate(debateId: string) {
         return () => {
             ws.close();
         }
-    }, [debateId]);
+    }, [debateId, token]);
 
     return { debate, notFound };
 }

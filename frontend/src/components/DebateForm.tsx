@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { API_BASE_URL } from '../config';
+import { useAuth } from '../context/AuthContext';
 
 interface DebateFormProps {
     onDebateCreated: (debateId: string, question: string) => void;
@@ -10,6 +11,7 @@ const DebateForm: React.FC<DebateFormProps> = ({ onDebateCreated }) => {
     const [question, setQuestion] = useState<string>('');
     const [submitting, setSubmitting] = useState<boolean>(false);
     const [error, setError] = useState<string | null>(null);
+    const { token } = useAuth();
 
     const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         try {
@@ -27,6 +29,7 @@ const DebateForm: React.FC<DebateFormProps> = ({ onDebateCreated }) => {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`,
                 },
                 body: JSON.stringify({question}),
             });
