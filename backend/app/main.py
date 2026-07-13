@@ -18,8 +18,8 @@ from app.auth import (
 )
 from app.clients import async_redis_client, debate_channel
 from app.db import Base, SessionLocal, engine, get_db
-from app.models import User
-from app.tasks import get_debate_state, run_debate
+from app.models import Debate, User
+from app.tasks import get_debate, run_debate, serialize_debate, serialize_debate_summary
 
 
 @asynccontextmanager
@@ -89,23 +89,45 @@ def create_debate(payload: DebateRequest, current_user: User = Depends(get_curre
     return {"debate_id": debate_id}
 
 
+@app.get("/debates")
+def list_debates(
+    current_user: User = Depends(get_current_user), db: Session = Depends(get_db)
+):
+    debates = (
+        db.query(Debate)
+        .filter(Debate.user_id == current_user.id)
+        .order_by(Debate.created_at.desc())
+        .all()
+    )
+    return [serialize_debate_summary(debate) for debate in debates]
+
+
 @app.get("/debates/{debate_id}")
-def get_debate(debate_id: str, current_user: User = Depends(get_current_user)):
-    state = get_debate_state(debate_id)
-    if state is None or state.get("user_id") != current_user.id:
+def get_debate_route(
+    debate_id: str,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    debate = get_debate(db, debate_id)
+    if debate is None or debate.user_id != current_user.id:
         raise HTTPException(status_code=404, detail="Debate not found")
-    state.pop("user_id", None)
-    return state
+    return serialize_debate(debate)
 
 
-def _load_user_from_token(token: str) -> User | None:
+def _load_snapshot(token: str, debate_id: str) -> tuple[User | None, dict | None]:
     try:
         user_id = decode_access_token(token)
     except JWTError:
-        return None
+        return None, None
     db = SessionLocal()
     try:
-        return db.get(User, user_id)
+        user = db.get(User, user_id)
+        if user is None:
+            return None, None
+        debate = get_debate(db, debate_id)
+        if debate is None or debate.user_id != user.id:
+            return user, None
+        return user, serialize_debate(debate)
     finally:
         db.close()
 
@@ -115,7 +137,11 @@ async def ws_debate(websocket: WebSocket, debate_id: str):
     await websocket.accept()
 
     token = websocket.query_params.get("token")
-    user = await run_in_threadpool(_load_user_from_token, token) if token else None
+    user, state = (
+        await run_in_threadpool(_load_snapshot, token, debate_id)
+        if token
+        else (None, None)
+    )
     if user is None:
         await websocket.close(code=4401, reason="unauthorized")
         return
@@ -124,13 +150,11 @@ async def ws_debate(websocket: WebSocket, debate_id: str):
     await pubsub.subscribe(debate_channel(debate_id))
 
     try:
-        state = await run_in_threadpool(get_debate_state, debate_id)
-        if state is None or state.get("user_id") != user.id:
+        if state is None:
             await websocket.send_text(json.dumps({"event": "not_found"}))
             await websocket.close(code=1000)
             return
 
-        state.pop("user_id", None)
         await websocket.send_text(json.dumps({"event": "snapshot", **state}))
 
         async for message in pubsub.listen():

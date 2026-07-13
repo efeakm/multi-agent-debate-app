@@ -8,7 +8,9 @@ load_dotenv()
 
 DATABASE_URL = os.environ["DATABASE_URL"]
 
-engine = create_engine(DATABASE_URL, pool_pre_ping=True)
+engine = create_engine(
+    DATABASE_URL, pool_pre_ping=True, connect_args={"gssencmode": "disable"}
+)
 SessionLocal = sessionmaker(bind=engine, autoflush=False, autocommit=False)
 
 

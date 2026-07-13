@@ -25,9 +25,5 @@ def debate_channel(debate_id: str) -> str:
     return f"debate:{debate_id}"
 
 
-def debate_state_key(debate_id: str) -> str:
-    return f"debate:{debate_id}:state"
-
-
 def publish_event(debate_id: str, event: dict) -> None:
     redis_client.publish(debate_channel(debate_id), json.dumps(event))
