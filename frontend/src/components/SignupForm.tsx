@@ -44,7 +44,7 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSwitchToLogin }) => {
             }
 
             const data = await response.json();
-            login(data.access_token);
+            login(data.access_token, email);
             
         } catch (error) {
             setError('Failed to sign up. Please try again.');

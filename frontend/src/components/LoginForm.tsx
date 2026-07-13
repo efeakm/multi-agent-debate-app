@@ -49,7 +49,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSwitchToSignup }) => {
             }
 
             const data = await response.json();
-            login(data.access_token);
+            login(data.access_token, email);
 
         } catch (err) {
             setError('An unexpected error occurred. Please try again.');

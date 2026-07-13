@@ -3,7 +3,8 @@ import type { ReactNode } from 'react';
 
 interface AuthContextValue {
     token: string | null;
-    login: (token: string) => void;
+    email: string | null;
+    login: (token: string, email: string) => void;
     logout: () => void;
 }
 
@@ -13,19 +14,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const [token, setToken] = useState<string | null>(() => {
         return sessionStorage.getItem('authToken');
     });
+    const [email, setEmail] = useState<string | null>(() => {
+        return sessionStorage.getItem('authEmail');
+    });
 
-    const login = (newToken: string) => {
+    const login = (newToken: string, newEmail: string) => {
         setToken(newToken);
+        setEmail(newEmail);
         sessionStorage.setItem('authToken', newToken);
+        sessionStorage.setItem('authEmail', newEmail);
     };
 
     const logout = () => {
         setToken(null);
+        setEmail(null);
         sessionStorage.removeItem('authToken');
+        sessionStorage.removeItem('authEmail');
     };
 
     return (
-        <AuthContext.Provider value={{ token, login, logout }}>
+        <AuthContext.Provider value={{ token, email, login, logout }}>
             {children}
         </AuthContext.Provider>
     );
