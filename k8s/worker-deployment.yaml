@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  # Each replica is an independent Celery process pulling from the same
+  # Redis queue - scale this directly to add argue()/synthesize_verdict()
+  # throughput. No Service needed: the worker only makes outbound calls to
+  # redis-service and postgres-service.
+  replicas: 1
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      containers:
+        - name: worker
+          image: debate-backend:latest
+          imagePullPolicy: IfNotPresent
+          command:
+            ["celery", "-A", "app.clients.celery_app", "worker", "--loglevel=info"]
+          envFrom:
+            - configMapRef:
+                name: app-config
+            - secretRef:
+                name: app-secrets
