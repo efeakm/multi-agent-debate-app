@@ -4,7 +4,7 @@ metadata:
   name: app-config
 data:
   REDIS_URL: "redis://redis-service:6379/0"
-  GEMINI_MODEL: "gemini-2.5-flash"
+  GEMINI_MODEL: "gemini-flash-lite-latest"
   JWT_ALGORITHM: "HS256"
   ACCESS_TOKEN_EXPIRE_MINUTES: "60"
   # Frontend is reached via `kubectl port-forward svc/frontend-service 3000:80`

@@ -1,4 +1,5 @@
 import type { PersonaState } from '../hooks/useDebate';
+import Markdown from './Markdown';
 
 interface VerdictCardProps {
     personas: PersonaState[];
@@ -26,7 +27,7 @@ export function VerdictCard({ personas, verdict, onNewDebate }: VerdictCardProps
             {allDone && !verdict && <p className="text-sm italic text-ink-muted animate-pulse">Synthesizing verdict…</p>}
             {verdict && (
             <>
-                <p className="text-base leading-relaxed whitespace-pre-wrap">{verdict}</p>
+                <div className="text-base leading-relaxed"><Markdown>{verdict}</Markdown></div>
                 <button onClick={onNewDebate} className="self-start px-5 py-2.5 rounded-lg bg-ink text-bg font-semibold text-sm">
                 Ask another question
                 </button>

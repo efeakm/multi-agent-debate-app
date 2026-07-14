@@ -3,3 +3,9 @@
 .vscode/
 __pycache__/
 *.pyc
+*.egg-info/
+.pytest_cache/
+.idea/
+.DS_Store
+node_modules/
+dist/

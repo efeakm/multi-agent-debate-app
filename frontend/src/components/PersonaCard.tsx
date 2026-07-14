@@ -1,4 +1,5 @@
 import type { PersonaState } from '../hooks/useDebate';
+import Markdown from './Markdown';
 
 const PERSONA_META: Record<string, {
   tagline: string
@@ -50,10 +51,10 @@ export function PersonaCard({persona}: PersonaCardProps) {
             {persona.status === 'queued' && <p className="text-sm italic text-ink-faint">Waiting…</p>}
             {persona.status === 'running' && (
                 persona.argument
-                    ? <p className="text-sm leading-relaxed whitespace-pre-wrap">{persona.argument}<span className="animate-pulse">▋</span></p>
+                    ? <div className="text-sm leading-relaxed"><Markdown>{persona.argument}</Markdown><span className="animate-pulse">▋</span></div>
                     : <p className="text-sm italic text-ink-muted animate-pulse">Thinking…</p>
             )}
-            {persona.status === 'done' && <p className="text-sm leading-relaxed whitespace-pre-wrap">{persona.argument}</p>}
+            {persona.status === 'done' && <div className="text-sm leading-relaxed"><Markdown>{persona.argument!}</Markdown></div>}
         </div>
     )
 }
