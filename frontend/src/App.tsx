@@ -4,6 +4,7 @@ import DebateView from './components/DebateView'
 import LoginForm from './components/LoginForm'
 import SignupForm from './components/SignupForm'
 import Sidebar from './components/Sidebar'
+import ThemeToggle from './components/ThemeToggle'
 import { useAuth } from './context/AuthContext'
 import { useDebateList } from './hooks/useDebateList'
 
@@ -18,9 +19,14 @@ function App() {
   const [authView, setAuthView] = useState<'login' | 'signup'>('login');
 
   if (!token) {
-    return authView === 'login'
-      ? <LoginForm onSwitchToSignup={() => setAuthView('signup')} />
-      : <SignupForm onSwitchToLogin={() => setAuthView('login')} />
+    return (
+      <>
+        <ThemeToggle />
+        {authView === 'login'
+          ? <LoginForm onSwitchToSignup={() => setAuthView('signup')} />
+          : <SignupForm onSwitchToLogin={() => setAuthView('login')} />}
+      </>
+    )
   }
 
   const goToForm = () => {
@@ -35,6 +41,7 @@ function App() {
 
   return (
     <div className="flex min-h-screen">
+      <ThemeToggle />
       <Sidebar
         debates={debates}
         loading={loading}

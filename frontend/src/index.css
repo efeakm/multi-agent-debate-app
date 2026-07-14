@@ -22,11 +22,31 @@
   --font-mono: 'JetBrains Mono', monospace;
 }
 
+.dark {
+  --color-bg: #14131A;
+  --color-surface: #1E1D26;
+  --color-surface-alt: #1A1922;
+  --color-surface-sunken: #25242E;
+  --color-border: rgba(255,255,255,0.10);
+  --color-border-strong: rgba(255,255,255,0.20);
+  --color-ink: #F3F1ED;
+  --color-ink-muted: rgba(243,241,237,0.62);
+  --color-ink-faint: rgba(243,241,237,0.40);
+  --color-proponent: #8B5CF6;
+  --color-proponent-soft: rgba(139,92,246,0.22);
+  --color-skeptic: #14B8A6;
+  --color-skeptic-soft: rgba(20,184,166,0.22);
+  --color-pragmatist: #F59E0B;
+  --color-pragmatist-soft: rgba(245,158,11,0.22);
+  --color-danger: #F87171;
+}
+
 @layer base{
   body {
     background: var(--color-bg);
     color: var(--color-ink);
     font-family: var(--font-sans);
     margin: 0;
+    transition: background-color 0.15s ease, color 0.15s ease;
   }
 }
