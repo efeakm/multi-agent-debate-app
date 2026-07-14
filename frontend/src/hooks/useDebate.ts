@@ -36,6 +36,11 @@ export function useDebate(debateId: string) {
                     ...prev,
                     personas: prev.personas.map(p => p.id === msg.persona_id ? { ...p, status: 'running' } : p),
                 });
+            } else if (msg.event === 'token') {
+                setDebate(prev => prev && {
+                    ...prev,
+                    personas: prev.personas.map(p => p.id === msg.persona_id ? { ...p, argument: (p.argument ?? '') + msg.delta } : p),
+                });
             } else if (msg.event === 'done') {
                 setDebate(prev => prev && {
                     ...prev,

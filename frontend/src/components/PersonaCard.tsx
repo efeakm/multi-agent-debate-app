@@ -48,7 +48,11 @@ export function PersonaCard({persona}: PersonaCardProps) {
             </div>
 
             {persona.status === 'queued' && <p className="text-sm italic text-ink-faint">Waiting…</p>}
-            {persona.status === 'running' && <p className="text-sm italic text-ink-muted animate-pulse">Thinking…</p>}
+            {persona.status === 'running' && (
+                persona.argument
+                    ? <p className="text-sm leading-relaxed whitespace-pre-wrap">{persona.argument}<span className="animate-pulse">▋</span></p>
+                    : <p className="text-sm italic text-ink-muted animate-pulse">Thinking…</p>
+            )}
             {persona.status === 'done' && <p className="text-sm leading-relaxed whitespace-pre-wrap">{persona.argument}</p>}
         </div>
     )

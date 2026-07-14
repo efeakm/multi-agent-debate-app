@@ -5,7 +5,7 @@ from sqlalchemy import text
 
 from app.clients import celery_app, publish_event
 from app.db import SessionLocal
-from app.llm import call_llm
+from app.llm import call_llm, stream_llm
 from app.models import Debate
 from app.personas import PERSONAS, SYNTHESIS_SYSTEM_PROMPT
 
@@ -76,7 +76,12 @@ def argue(debate_id, persona_id, question):
     persona = PERSONAS_BY_ID[persona_id]
     _update_persona_state(debate_id, persona_id, "running")
     publish_event(debate_id, {"event": "running", "persona_id": persona_id})
-    argument = call_llm(persona["system_prompt"], question)
+
+    argument = ""
+    for delta in stream_llm(persona["system_prompt"], question):
+        argument += delta
+        publish_event(debate_id, {"event": "token", "persona_id": persona_id, "delta": delta})
+
     _update_persona_state(debate_id, persona_id, "done", argument)
     publish_event(
         debate_id,

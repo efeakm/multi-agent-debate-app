@@ -1,4 +1,5 @@
 import os
+from typing import Iterator
 
 from dotenv import load_dotenv
 from google import genai
@@ -21,3 +22,18 @@ def call_llm(system_prompt: str, user_prompt: str) -> str:
         finish_reason = response.candidates[0].finish_reason if response.candidates else "no candidates"
         raise RuntimeError(f"Empty response from Gemini (finish_reason={finish_reason})")
     return response.text
+
+
+def stream_llm(system_prompt: str, user_prompt: str) -> Iterator[str]:
+    stream = _client.models.generate_content_stream(
+        model=MODEL,
+        contents=user_prompt,
+        config=types.GenerateContentConfig(system_instruction=system_prompt),
+    )
+    got_text = False
+    for chunk in stream:
+        if chunk.text:
+            got_text = True
+            yield chunk.text
+    if not got_text:
+        raise RuntimeError("Empty response from Gemini (streaming)")
